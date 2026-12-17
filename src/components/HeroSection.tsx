@@ -55,13 +55,7 @@ export function HeroSection({
   useEffect(() => {
     if (!isPlaying) return;
     const secTimer = window.setInterval(() => {
-      setElapsedSec((prev) => {
-        if (prev + 1 >= activeTrack.durationSec) {
-          onChangeTrack((trackIndex + 1) % DEMO_TRACKS.length);
-          return 0;
-        }
-        return prev + 1;
-      });
+      setElapsedSec((prev) => prev + 1);
     }, 1000);
 
     const animTimer = window.setInterval(() => {
@@ -73,7 +67,15 @@ export function HeroSection({
       window.clearInterval(secTimer);
       window.clearInterval(animTimer);
     };
-  }, [isPlaying, activeTrack.durationSec, trackIndex, onChangeTrack]);
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (elapsedSec >= activeTrack.durationSec) {
+      setElapsedSec(0);
+      onChangeTrack((trackIndex + 1) % DEMO_TRACKS.length);
+    }
+  }, [isPlaying, elapsedSec, activeTrack.durationSec, trackIndex, onChangeTrack]);
 
   useEffect(() => {
     if (isPlaying && audioEnabled) {
